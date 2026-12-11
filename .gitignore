@@ -12,10 +12,13 @@
 
 # Ignore all JENKINS_HOME except jobs directory, root xml config, and
 # .gitignore file.
-/*
+/
 !/jobs
 !/.gitignore
 !/*.xml
+
+# For Python
+env/
 
 # Ignore all files in jobs subdirectories except for folders.
 # Note: git doesn't track folders, only file content.
