@@ -61,7 +61,7 @@ echo "4. Application Service Started"
 
 echo "5. Run python manage.py migrate for Initial Migration in Django"
 
-docker exec -it django-app python manage.py migrate --no-input
+docker exec django-app python manage.py migrate --no-input
 
 echo "Deployment Successful"
 
