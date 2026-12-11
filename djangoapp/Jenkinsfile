@@ -15,7 +15,7 @@ pipeline {
         }
         stage ('Deployment') {
             steps {
-                sh 'Deployed successfully'
+                sh 'echo "Deployed successfully"'
             }
         }
     }
