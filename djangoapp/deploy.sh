@@ -2,7 +2,7 @@
 
 # Deploying our Django App via deploy.sh
 
-set -euo pipefail
+set -e
 
 echo "--- Running deploy.sh ----"
 
@@ -61,7 +61,7 @@ echo "4. Application Service Started"
 
 echo "5. Run python manage.py migrate for Initial Migration in Django"
 
-docker exec django-app python manage.py migrate --no-input
+docker compose exec -T django-app python manage.py migrate --no-input
 
 echo "Deployment Successful"
 
