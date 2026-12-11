@@ -15,19 +15,7 @@ pipeline {
                         ssh -o StrictHostKeyChecking=no -i "\$PEM_KEY" ${AZURE_USER}@${AZURE_HOST} "
                             set -e
                             cd ${APP_DIR}
-                            if [ -f manage.py ]; then
-                                if command -v pytest >/dev/null 2>&1; then
-                                    pytest
-                                elif command -v python3 >/dev/null 2>&1; then
-                                    python3 manage.py test
-                                else
-                                    echo 'No pytest or python3 found on VM'
-                                    exit 1
-                                fi
-                            else
-                                echo 'manage.py not found in ${APP_DIR}'
-                                exit 1
-                            fi
+                            docker compose exec -T web python manage.py test
                         "
                     """
                 }
