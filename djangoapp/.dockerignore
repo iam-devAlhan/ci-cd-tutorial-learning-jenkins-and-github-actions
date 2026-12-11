@@ -1,0 +1,7 @@
+.env
+staticfiles/
+.env.example
+db.sqlite3
+env/
+.venv/
+venv/
