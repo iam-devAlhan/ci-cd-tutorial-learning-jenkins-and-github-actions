@@ -1,0 +1,31 @@
+pipeline {
+    agent any
+
+    stages {
+        stage ('Inspect Workspace') {
+            steps {
+                sh 'pwd'
+                sh 'git status -s  || true'
+            }
+        }
+        stage ('Run Checks') {
+            steps {
+                sh 'echo "Running Checks" '
+            }
+        }
+        stage ('Deployment') {
+            steps {
+                sh 'Deployed successfully'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline Succeeded'
+        }
+        failed {
+            echo 'Pipeline Failed'
+        }
+    }
+}
