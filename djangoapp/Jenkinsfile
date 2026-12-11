@@ -24,7 +24,7 @@ pipeline {
         success {
             echo 'Pipeline Succeeded'
         }
-        failed {
+        failure {
             echo 'Pipeline Failed'
         }
     }
