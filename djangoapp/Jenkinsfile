@@ -15,7 +15,7 @@ pipeline {
                         ssh -o StrictHostKeyChecking=no -i "\$PEM_KEY" ${AZURE_USER}@${AZURE_HOST} "
                             set -e
                             cd ${APP_DIR}
-                            docker compose exec -T web python manage.py test
+                            docker compose exec -T django-app python manage.py test
                         "
                     """
                 }
