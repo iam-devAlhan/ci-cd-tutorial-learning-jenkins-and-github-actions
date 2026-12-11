@@ -1,31 +1,42 @@
 pipeline {
     agent any
 
+    environment {
+        AZURE_USER = 'azureuser'
+        AZURE_HOST = '20.189.72.110'
+        APP_DIR    = '~/ci-cd-tutorial-learning-jenkins-and-github-actions/djangoapp'
+    }
+
     stages {
-        stage ('Inspect Workspace') {
+        stage('Deploy to Azure') {
             steps {
-                sh 'pwd'
-                sh 'git status -s  || true'
+                withCredentials([sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'PEM_KEY')]) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no -i "$PEM_KEY" ${AZURE_USER}@${AZURE_HOST} \
+                          "cd ${APP_DIR} && git pull origin main && docker compose up -d --build"
+                    '''
+                }
             }
         }
-        stage ('Run Checks') {
+
+        stage('Check App') {
             steps {
-                sh 'echo "Running Checks" '
-            }
-        }
-        stage ('Deployment') {
-            steps {
-                sh 'echo "Deployed successfully"'
+                withCredentials([sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'PEM_KEY')]) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no -i "$PEM_KEY" ${AZURE_USER}@${AZURE_HOST} \
+                          "curl -fsSL http://127.0.0.1/health/"
+                    '''
+                }
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline Succeeded'
+            echo 'Deployed to Azure VM and health check passed.'
         }
         failure {
-            echo 'Pipeline Failed'
+            echo 'Deployment failed. Check Console Output.'
         }
     }
 }
