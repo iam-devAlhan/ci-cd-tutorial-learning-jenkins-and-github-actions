@@ -12,8 +12,10 @@
 
 # Ignore all JENKINS_HOME except jobs directory, root xml config, and
 # .gitignore file.
-/
-/djangoapp/__pycache__/
+/*/__pycache__/
+/*/*.py[cod]
+/*/*$py.class
+/*/db.sqlite3
 !/jobs
 !/.gitignore
 !/*.xml
@@ -52,3 +54,7 @@ jobs/**/*workspace
 
 # As a result, only Jenkins settings and job config.xml files in JENKINS_HOME
 # will be tracked by git.
+djangoapp/db.sqlite3
+djangoapp/db.sqlite3
+djangoapp/db.sqlite3
+djangoapp/db.sqlite3
