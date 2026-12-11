@@ -8,13 +8,41 @@ pipeline {
     }
 
     stages {
+        stage('Test our App') {
+            steps {
+                withCredentials([sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'PEM_KEY')]) {
+                    sh """
+                        ssh -o StrictHostKeyChecking=no -i "\$PEM_KEY" ${AZURE_USER}@${AZURE_HOST} "
+                            set -e
+                            cd ${APP_DIR}
+                            if [ -f manage.py ]; then
+                                if command -v pytest >/dev/null 2>&1; then
+                                    pytest
+                                elif command -v python3 >/dev/null 2>&1; then
+                                    python3 manage.py test
+                                else
+                                    echo 'No pytest or python3 found on VM'
+                                    exit 1
+                                fi
+                            else
+                                echo 'manage.py not found in ${APP_DIR}'
+                                exit 1
+                            fi
+                        "
+                    """
+                }
+            }
+        }
+
         stage('Deploy to Azure') {
             steps {
                 withCredentials([sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'PEM_KEY')]) {
-                    sh '''
-                        ssh -o StrictHostKeyChecking=no -i "$PEM_KEY" ${AZURE_USER}@${AZURE_HOST} \
-                          "cd ${APP_DIR} && git pull origin main && docker compose up -d --build"
-                    '''
+                    sh """
+                        ssh -o StrictHostKeyChecking=no -i "\$PEM_KEY" ${AZURE_USER}@${AZURE_HOST} "
+                            set -e
+                            cd ${APP_DIR} && ./deploy.sh
+                        "
+                    """
                 }
             }
         }
@@ -22,10 +50,10 @@ pipeline {
         stage('Check App') {
             steps {
                 withCredentials([sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'PEM_KEY')]) {
-                    sh '''
-                        ssh -o StrictHostKeyChecking=no -i "$PEM_KEY" ${AZURE_USER}@${AZURE_HOST} \
+                    sh """
+                        ssh -o StrictHostKeyChecking=no -i "\$PEM_KEY" ${AZURE_USER}@${AZURE_HOST} \
                           "curl -fsSL http://127.0.0.1/health/"
-                    '''
+                    """
                 }
             }
         }
@@ -33,10 +61,10 @@ pipeline {
 
     post {
         success {
-            echo 'Deployed to Azure VM and health check passed.'
+            echo 'Test checks, Azure deployment, and health check passed.'
         }
         failure {
-            echo 'Deployment failed. Check Console Output.'
+            echo 'Pipeline failed. Check Console Output.'
         }
     }
 }
