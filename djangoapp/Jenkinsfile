@@ -19,7 +19,7 @@ pipeline {
             steps {
                 dir('djangoapp') {
                     sh '''
-                        docker compose -f docker-compose.ci.yaml up --build \
+                        docker compose -f docker-compose.ci.yml up --build \
                         --abort-on-container-exit --exit-code-from test
                     '''
                 }
@@ -28,7 +28,7 @@ pipeline {
                 always {
                     dir('djangoapp') {
                         sh '''
-                            docker compose -f docker-compose.ci.yaml down -v --remove-orphans
+                            docker compose -f docker-compose.ci.yml down -v --remove-orphans || true
                         '''
                     }
                 }
