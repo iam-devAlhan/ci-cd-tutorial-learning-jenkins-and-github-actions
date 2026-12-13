@@ -40,6 +40,8 @@ ENV SECRET_KEY=ci-test-secret \
     DB_PORT=5432 \
     DB_SSLMODE=disable
 
+RUN python manage.py collectstatic --no-input
+
 CMD ["python", "manage.py", "test"]
 
 
