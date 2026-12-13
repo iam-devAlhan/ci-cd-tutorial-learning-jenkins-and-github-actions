@@ -1,6 +1,10 @@
 pipeline {
     agent any
-
+    
+    options {
+        skipDefaultCheckout(true)
+    }
+    
     environment {
         APP_DIR    = '~/ci-cd-tutorial-learning-jenkins-and-github-actions/djangoapp'
     }
@@ -11,11 +15,30 @@ pipeline {
                 checkout scm
             }
         }
+        stage ('Test') {
+            steps {
+                dir('djangoapp') {
+                    sh '''
+                        docker compose -f docker-compose.ci.yaml up --build \
+                        --abort-on-container-exit --exit-code-from test
+                    '''
+                }
+            }
+            post {
+                always {
+                    dir('djangoapp') {
+                        sh '''
+                            docker compose -f docker-compose.ci.yaml down -v --remove-orphans
+                        '''
+                    }
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Test checks, Azure deployment, and health check passed.'
+            echo 'Test Checks Passed, Deployment Successful'
         }
         failure {
             echo 'Pipeline failed. Check Console Output.'
