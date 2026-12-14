@@ -69,7 +69,7 @@ pipeline {
                 script {
                     withCredentials([
                         string(
-                            credentialsId: 'azure-vm-ip',
+                            credentialsId: 'azure_vm_host_ip',
                             variable: 'VM_HOST'
                         )
                     ]) {
