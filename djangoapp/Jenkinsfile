@@ -17,6 +17,23 @@ pipeline {
             }
         }
         // Contious Integration Part
+
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'sonarqube-scanner'
+
+                    withSonarQubeEnv('sonarqube-server') {
+                        dir('djangoapp') {
+                            sh """
+                                ${scannerHome}/bin/sonar-scanner
+                            """
+                        }
+                    }
+                }
+            }
+        }
+
         stage ('Test Image') {
             steps {
                 dir('djangoapp') {
