@@ -6,7 +6,6 @@ pipeline {
     }
     
     environment {
-        APP_DIR    = '~/ci-cd-tutorial-learning-jenkins-and-github-actions/djangoapp'
         VM_USERNAME = 'azureuser'
         IMAGE_NAME = 'alhaanahmd444/djangoapp'
     }
@@ -58,7 +57,7 @@ pipeline {
                         'docker-hub-creds'
                     ) {
                         image.push('latest')
-                        image.push(GIT_SHA)
+                        image.push(env.IMAGE_TAG)
                     }
                 }
             }
@@ -81,8 +80,8 @@ pipeline {
 
                                 set -Eeuo pipefail
 
-                                APP_DIR=$APP_DIR
-                                IMAGE_NAME=$IMAGE_NAME
+                                APP_DIR="/home/azureuser/ci-cd-tutorial-learning-jenkins-and-github-actions/djangoapp"
+                                IMAGE_NAME="alhaanahmd444/djangoapp"
 
                                 cd "$APP_DIR"
 
