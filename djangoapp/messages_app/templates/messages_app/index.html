@@ -136,7 +136,8 @@
         
         <form method="POST">
             {% csrf_token %}
-            <input type="text" name="message_text" placeholder="Type a message..." required autocomplete="off">
+            <label for="text">Add Message</label>
+            <input id="text" type="text" name="message_text" placeholder="Type a message..." required autocomplete="off">
             <button type="submit">Try Message</button>
         </form>
 
