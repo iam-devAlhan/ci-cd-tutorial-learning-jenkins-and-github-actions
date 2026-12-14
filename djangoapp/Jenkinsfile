@@ -140,8 +140,6 @@ pipeline {
 
                                 echo "Deployment successful!"
                                 echo "Running version: $APP_VERSION"
-
-                                REMOTE
                             '''
                         }
                     }
