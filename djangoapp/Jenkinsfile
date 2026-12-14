@@ -63,11 +63,93 @@ pipeline {
                 }
             }
         }
+        
         stage('Deploy Image on VM / Rollback') {
             steps {
-                echo 'Deploying Image on VM'
+                script {
+                    withCredentials([
+                        string(
+                            credentialsId: 'azure-vm-ip',
+                            variable: 'VM_HOST'
+                        )
+                    ]) {
+                        sshagent(credentials: ['azure-vm-ssh']) {
+                            sh '''
+                                ssh -o StrictHostKeyChecking=yes \
+                                    "$VM_USERNAME@$VM_HOST" \
+                                    "APP_VERSION='$IMAGE_TAG' bash -s" <<'REMOTE'
+
+                                set -Eeuo pipefail
+
+                                APP_DIR=$APP_DIR
+                                IMAGE_NAME=$IMAGE_NAME
+
+                                cd "$APP_DIR"
+
+                                COMPOSE="docker compose --env-file .deploy.env -f docker-compose.yml"
+
+                                # Save currently deployed version
+                                OLD_VERSION=$(grep '^APP_VERSION=' .deploy.env | cut -d '=' -f2-)
+
+                                echo "Current version: $OLD_VERSION"
+                                echo "New version: $APP_VERSION"
+
+                                # Pull new image before changing production
+                                docker pull "$IMAGE_NAME:$APP_VERSION"
+
+                                # Update deployment version
+                                printf 'APP_VERSION=%s\\n' "$APP_VERSION" > .deploy.env.tmp
+                                mv .deploy.env.tmp .deploy.env
+
+                                # Start new deployment
+                                if $COMPOSE up -d --no-build; then
+                                    echo "New container started"
+                                else
+                                    echo "Deployment failed. Rolling back..."
+
+                                    printf 'APP_VERSION=%s\\n' "$OLD_VERSION" > .deploy.env.tmp
+                                    mv .deploy.env.tmp .deploy.env
+
+                                    $COMPOSE up -d --no-build
+                                    exit 1
+                                fi
+
+                                # Application health check
+                                HEALTHY=false
+
+                                for i in $(seq 1 30); do
+                                    if curl --fail --silent \
+                                        http://127.0.0.1:8000/health/ > /dev/null; then
+                                        HEALTHY=true
+                                        break
+                                    fi
+
+                                    echo "Waiting for application... ($i/30)"
+                                    sleep 5
+                                done
+
+                                if [ "$HEALTHY" = false ]; then
+                                    echo "Health check failed. Rolling back..."
+
+                                    printf 'APP_VERSION=%s\\n' "$OLD_VERSION" > .deploy.env.tmp
+                                    mv .deploy.env.tmp .deploy.env
+
+                                    $COMPOSE up -d --no-build
+
+                                    exit 1
+                                fi
+
+                                echo "Deployment successful!"
+                                echo "Running version: $APP_VERSION"
+
+                                REMOTE
+                            '''
+                        }
+                    }
+                }
             }
         }
+
     }
     post {
         success {
