@@ -7,6 +7,8 @@ pipeline {
     
     environment {
         APP_DIR    = '~/ci-cd-tutorial-learning-jenkins-and-github-actions/djangoapp'
+        VM_USERNAME = 'azureuser'
+        IMAGE_NAME = 'alhaanahmd444/djangoapp'
     }
 
     stages {
@@ -15,7 +17,8 @@ pipeline {
                 checkout scm
             }
         }
-        stage ('Test') {
+        // Contious Integration Part
+        stage ('Test Image') {
             steps {
                 dir('djangoapp') {
                     sh '''
@@ -34,8 +37,38 @@ pipeline {
                 }
             }
         }
-    }
+        // Continous Deployment
+        stage('Build and Push Image') {
+            steps {
+                script {
+                    env.GIT_SHA = sh(
+                        script: 'git rev-parse --short=12 HEAD',
+                        returnStdout: true
+                    ).trim()
 
+                    env.IMAGE_TAG = env.GIT_SHA
+
+                    def image = docker.build(
+                        "${IMAGE_NAME}:${IMAGE_TAG}",
+                        "./djangoapp"
+                    )
+
+                    docker.withRegistry(
+                        'https://index.docker.io/v1/',
+                        'dockerhub-credentials'
+                    ) {
+                        image.push('latest')
+                        image.push(GIT_SHA)
+                    }
+                }
+            }
+        }
+        stage('Deploy Image on VM / Rollback') {
+            steps {
+                echo 'Deploying Image on VM'
+            }
+        }
+    }
     post {
         success {
             echo 'Test Checks Passed, Deployment Successful'
