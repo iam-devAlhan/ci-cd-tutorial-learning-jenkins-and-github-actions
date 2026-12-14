@@ -55,7 +55,7 @@ pipeline {
 
                     docker.withRegistry(
                         'https://index.docker.io/v1/',
-                        'dockerhub-credentials'
+                        'docker-hub-creds'
                     ) {
                         image.push('latest')
                         image.push(GIT_SHA)
