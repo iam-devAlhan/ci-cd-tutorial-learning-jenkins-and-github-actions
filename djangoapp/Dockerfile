@@ -29,7 +29,10 @@ FROM django-builder AS django-test
 
 WORKDIR /app
 
-COPY . .
+COPY manage.py .
+COPY djangoapp/ ./djangoapp
+COPY messages_app/ ./messages_app
+COPY requirements.txt .
 
 ENV SECRET_KEY=ci-test-secret \
     DEBUG=False \
@@ -62,7 +65,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=django-builder /opt/venv /opt/venv
 
-COPY . .
+COPY manage.py .
+COPY djangoapp/ ./djangoapp
+COPY messages_app/ ./messages_app
+COPY requirements.txt .
+
 
 RUN adduser --disabled-password --gecos "" appuser && \
     chown -R appuser:appuser /app
