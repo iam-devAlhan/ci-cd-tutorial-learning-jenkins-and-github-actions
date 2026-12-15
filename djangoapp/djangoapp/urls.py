@@ -21,5 +21,6 @@ from messages_app import views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.index, name="index"),
-    path('health/', views.health_check_view, name="health_check")
+    path('health/', views.health_check_view, name="health_check"),
+    path('health/live/', views.liveness_check_view, name="liveness_check")
 ]

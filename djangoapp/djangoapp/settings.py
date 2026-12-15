@@ -24,7 +24,7 @@ load_dotenv(BASE_DIR / ".env")
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-fallback-key")
+SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
@@ -83,27 +83,58 @@ WSGI_APPLICATION = 'djangoapp.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-if os.environ.get("DB_HOST"):
+
+# Application environment
+APP_ENV = os.environ.get("APP_ENV", "development").strip().lower()
+
+if APP_ENV not in {"development", "test", "production"}:
+    raise ValueError(f"Invalid APP_ENV: {APP_ENV}")
+
+# Security settings
+if APP_ENV == "development":
+    SECRET_KEY = os.environ.get(
+        "SECRET_KEY",
+        "django-insecure-local-development-key"
+    )
+else:
+    SECRET_KEY = os.environ["SECRET_KEY"]
+
+DEBUG = (
+    os.environ.get("DEBUG", "True").lower() == "true"
+    if APP_ENV == "development"
+    else os.environ.get("DEBUG", "False").lower() == "true"
+)
+
+if APP_ENV == "production" and DEBUG:
+    raise ValueError("DEBUG must be False in production")
+
+# Database configuration
+DB_HOST = os.environ.get("DB_HOST")
+
+if APP_ENV == "development" and not DB_HOST:
+    # Local development without PostgreSQL
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            "NAME": os.environ.get("DB_NAME", "messages_db"),
-            "USER": os.environ.get("DB_USER", "postgres"),
-            "PASSWORD": os.environ.get("DB_PASSWORD"),
-            "HOST": os.environ.get("DB_HOST"),
-            "PORT": os.environ.get("DB_PORT", "5432"),
-            "OPTIONS": {
-                "sslmode": os.environ.get("DB_SSLMODE", "prefer")
-            }
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
         }
     }
 else:
+    # PostgreSQL is mandatory for CI and production
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ["DB_NAME"],
+            "USER": os.environ["DB_USER"],
+            "PASSWORD": os.environ["DB_PASSWORD"],
+            "HOST": os.environ["DB_HOST"],
+            "PORT": os.environ.get("DB_PORT", "5432"),
+            "OPTIONS": {
+                "sslmode": os.environ.get("DB_SSLMODE", "prefer")
+            },
         }
     }
+
 
 
 # Password validation

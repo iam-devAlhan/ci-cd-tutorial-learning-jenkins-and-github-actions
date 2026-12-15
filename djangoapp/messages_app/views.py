@@ -8,6 +8,17 @@ from .models import Message
 # Create your views here.
 
 @require_http_methods(["GET"])
+def liveness_check_view(request):
+    """
+    Confirms that the Django application process is responding.
+    Does not depend on database availability.
+    """
+    return JsonResponse(
+        {"status": "alive"},
+        status=200
+    )
+
+@require_http_methods(["GET"])
 def health_check_view(request):
     try:
         connections["default"].cursor().execute("SELECT 1")
