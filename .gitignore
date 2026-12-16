@@ -59,3 +59,4 @@ djangoapp/db.sqlite3
 djangoapp/db.sqlite3
 djangoapp/db.sqlite3
 djangoapp/db.sqlite3
+djangoapp/kubernetes/database/secret.yaml

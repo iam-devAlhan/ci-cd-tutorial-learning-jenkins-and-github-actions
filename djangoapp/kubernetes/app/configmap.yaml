@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: messages-app-configmap
+  namespace: django-app
+
+data:
+  APP_ENV: 'production'
+  DEBUG: 'False'
+  DB_HOST: 'postgres-db'
+  DB_PORT: '5432'
+  DB_NAME: 'messages-app'
+  DB_USER: 'postgres'
+  HTTPS_ENABLED: 'False'
+  ALLOWED_HOSTS: 'localhost,127.0.0.1,messages-app'

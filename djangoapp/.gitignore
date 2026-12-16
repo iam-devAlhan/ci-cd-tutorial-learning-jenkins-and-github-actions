@@ -3,5 +3,6 @@ __pycache__/
 *$py.class
 db.sqlite3
 staticfiles/
-
+kubernetes/database/secret.yaml
+kubernetes/app/secret.yaml
 .env
